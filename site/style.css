@@ -1,0 +1,203 @@
+@font-face {
+  font-family: "Atkinson";
+  src: url("atkinson.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --bg: #1e1f36;
+  --panel: #2e3052;
+  --text: #f1f0f8;
+  --muted: #b9bad6;
+  --white-key: #eceaf3;
+  --black-key: #11121f;
+  --left: #ffb02e;
+  --left-ink: #241500;
+  --right: #3450e6;
+  --right-ink: #ffffff;
+  --right-wash: #b9c5ff;
+  --safe-l: max(12px, env(safe-area-inset-left));
+  --safe-r: max(12px, env(safe-area-inset-right));
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Atkinson", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--left); outline-offset: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Practice view: always exactly one screen, never scrolls. */
+
+.practice {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: max(6px, env(safe-area-inset-top)) var(--safe-r) max(10px, env(safe-area-inset-bottom)) var(--safe-l);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.practice header { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.practice h1 { font-size: 22px; font-weight: 700; white-space: nowrap; }
+.practice .character { color: var(--muted); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.awake-hint { margin-left: auto; font-size: 16px; font-weight: 600; color: var(--left); white-space: nowrap; }
+
+.to-sets {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.keyboard { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; }
+.hand { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; min-height: 0; }
+.hand h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.hand h2::before { content: ""; width: 14px; height: 14px; }
+.left h2::before { background: var(--left); border-radius: 3px; }
+.right h2::before { background: var(--right); border-radius: 50%; box-shadow: 0 0 0 2px var(--text); }
+
+.keys { position: relative; container-type: size; }
+
+.key { position: absolute; top: 0; --kw: calc(100cqw / 7); }
+.white {
+  left: calc(var(--at) * var(--kw));
+  width: calc(var(--kw) - 2px);
+  height: 100%;
+  background: var(--white-key);
+  border-radius: 0 0 7px 7px;
+}
+.black {
+  z-index: 1;
+  left: calc((var(--at) - 0.31) * var(--kw));
+  width: calc(var(--kw) * 0.62);
+  height: 58%;
+  background: var(--black-key);
+  border-radius: 0 0 5px 5px;
+}
+
+/* Square for the left hand, circle for the right, so color is not the only cue. */
+.marker {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  --size: min(var(--kw) * 0.84, 36cqh, 76px);
+  width: var(--size);
+  height: var(--size);
+  font-size: calc(var(--size) * 0.68);
+  font-weight: 800;
+  line-height: 1;
+}
+.black .marker {
+  --size: min(var(--kw) * 0.8, 40cqh, 70px);
+  font-size: calc(var(--size) * 0.56);
+  box-shadow: 0 0 0 2px var(--black-key);
+}
+.left .marker { background: var(--left); color: var(--left-ink); border-radius: 18%; }
+.right .marker { background: var(--right); color: var(--right-ink); border-radius: 50%; }
+
+.focused .marked:not(.lit) .marker { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+.focused .white:not(.lit) .marker { color: #6d6f8f; }
+.focused .black:not(.lit) .marker { color: #a5a7c6; background: var(--black-key); }
+.focused .white.lit { background: var(--right-wash); }
+.focused .black.lit { background: var(--right); }
+.focused .black.lit .marker { box-shadow: 0 0 0 3px var(--right-wash); }
+
+.triads { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.triad {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  justify-items: center;
+  min-height: 86px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.triad-name { font-size: clamp(19px, 3.1vw, 34px); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.chips { display: flex; gap: 2px; }
+.chip {
+  min-width: 1.7em;
+  padding: 0.12em 0.2em;
+  border: 2px solid transparent;
+  border-radius: 99px;
+  font-size: clamp(18px, 2.7vw, 30px);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.triad[aria-pressed="true"] { background: var(--text); color: #1d2f9e; }
+.comparing .chip { color: var(--muted); }
+.comparing .chip.shared { background: var(--right); border-color: var(--right-wash); color: var(--right-ink); }
+
+@media (orientation: portrait) {
+  .practice .character { display: none; }
+  .practice header { flex-wrap: wrap; gap: 6px 14px; }
+  .awake-hint { width: 100%; }
+  .keyboard { grid-template-columns: 1fr; }
+  .right { order: -1; }
+  .triads { grid-auto-flow: row; }
+  .triad { min-height: 52px; grid-template-columns: 1fr 1fr; align-items: center; }
+  .triad-name { font-size: 22px; }
+  .chip { font-size: 21px; }
+}
+
+/* Library */
+
+.library { padding: max(16px, env(safe-area-inset-top)) var(--safe-r) max(24px, env(safe-area-inset-bottom)) var(--safe-l); }
+.library > h1 { font-size: 28px; margin-bottom: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  background: var(--panel);
+  border-radius: 14px;
+  position: relative;
+}
+.open { padding: 14px 0 10px 16px; }
+/* The whole card opens the set; the status button sits above this layer. */
+.open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.open:focus-visible { outline: none; }
+.open:focus-visible::after { outline: 3px solid var(--left); }
+.open h2 { font-size: 22px; line-height: 1.2; }
+.open p { margin-top: 4px; font-size: 16px; color: var(--muted); }
+.open .scale { color: var(--text); word-spacing: 0.25em; }
+.status {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  min-height: 44px;
+  margin: 10px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 16px;
+  font-weight: 600;
+}
+.status.favorite { color: var(--left); }
+.neighbors { grid-column: 1 / -1; padding: 0 16px 14px; font-size: 16px; line-height: 1.4; }
+.neighbors h3 { font-size: 14px; font-weight: 600; color: var(--muted); }
+.neighbors ul { list-style: none; padding: 0; }
