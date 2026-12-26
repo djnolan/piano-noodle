@@ -1,0 +1,35 @@
+name: Publish
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  delete:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  publish:
+    if: github.event_name == 'push' || github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    env:
+      ACTION: ${{ github.event_name == 'push' && 'publish' || 'remove' }}
+      BRANCH: ${{ github.event_name == 'push' && github.ref_name || github.event.ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Update the gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/publish.sh "$ACTION" "$BRANCH"
+      # Pushes made with the workflow's own token don't start a Pages build.
+      - name: Ask GitHub Pages to rebuild
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" ||
+            echo "::warning::Pages did not rebuild. In Settings > Pages, deploy from the gh-pages branch."
